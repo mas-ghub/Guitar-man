@@ -140,6 +140,12 @@ export const ImportModal: React.FC<ImportModalProps> = ({
     setBpmMsg(null);
     try {
       const res = await fetch(`/api/bpm?q=${encodeURIComponent(clean)}`);
+      const isJson = (res.headers.get('content-type') || '').includes('application/json');
+      if (!isJson) {
+        throw new Error(
+          'Live BPM lookup needs the backend server (not available on static GitHub Pages). Paste your tab or chord sheet directly below.'
+        );
+      }
       const data = (await res.json()) as { results?: BpmLookupResult[]; error?: string };
       if (!res.ok) throw new Error(data.error || `Lookup failed (${res.status})`);
       const list = data.results || [];

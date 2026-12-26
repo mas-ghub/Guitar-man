@@ -200,6 +200,12 @@ export const TabSearchModal: React.FC<TabSearchModalProps> = ({
       const res = await fetch(
         `/api/tab-search?q=${encodeURIComponent(clean)}&type=${encodeURIComponent(activeFilter)}`
       );
+      const isJson = (res.headers.get('content-type') || '').includes('application/json');
+      if (!isJson) {
+        throw new Error(
+          'Online tab search needs the backend server (not available on static GitHub Pages). Use Paste Tab / Chord Sheet or built-in songs instead.'
+        );
+      }
       const data = (await res.json()) as { results?: TabSearchResult[]; error?: string };
       if (!res.ok) {
         throw new Error(data.error || `Search failed (${res.status})`);
@@ -222,6 +228,10 @@ export const TabSearchModal: React.FC<TabSearchModalProps> = ({
     setErrorMsg(null);
     try {
       const res = await fetch(`/api/bpm?q=${encodeURIComponent(clean)}`);
+      const isJson = (res.headers.get('content-type') || '').includes('application/json');
+      if (!isJson) {
+        throw new Error('Live BPM lookup needs the backend server (not available on static GitHub Pages).');
+      }
       const data = (await res.json()) as { results?: BpmLookupResult[]; error?: string };
       if (!res.ok) {
         throw new Error(data.error || `Song lookup failed (${res.status})`);
@@ -246,10 +256,16 @@ export const TabSearchModal: React.FC<TabSearchModalProps> = ({
       const lookupQuery = `${item.title} ${item.artist}`.trim();
       const tabPromise = fetch(`/api/tab-fetch?url=${encodeURIComponent(item.url)}`);
       const profilePromise = fetch(`/api/bpm?q=${encodeURIComponent(lookupQuery)}`)
-        .then((r) => (r.ok ? r.json() : null))
+        .then((r) =>
+          r.ok && (r.headers.get('content-type') || '').includes('application/json') ? r.json() : null
+        )
         .catch(() => null);
 
       const [tabRes, bpmJson] = await Promise.all([tabPromise, profilePromise]);
+      const isTabJson = (tabRes.headers.get('content-type') || '').includes('application/json');
+      if (!isTabJson) {
+        throw new Error('Loading online tabs needs the backend server (not available on static GitHub Pages).');
+      }
       const tabData = (await tabRes.json()) as TabFetchResponse & { error?: string };
       if (!tabRes.ok || !tabData.content) {
         throw new Error(tabData.error || 'Could not load tab content from source.');

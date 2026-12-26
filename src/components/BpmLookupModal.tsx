@@ -110,6 +110,12 @@ export const BpmLookupModal: React.FC<BpmLookupModalProps> = ({
     setHasSearched(true);
     try {
       const res = await fetch(`/api/bpm?q=${encodeURIComponent(clean)}`);
+      const isJson = (res.headers.get('content-type') || '').includes('application/json');
+      if (!isJson) {
+        throw new Error(
+          'Live BPM lookup needs the backend server (not available on static GitHub Pages). You can still set tempo manually.'
+        );
+      }
       const data = (await res.json()) as { results?: BpmLookupResult[]; error?: string };
       if (!res.ok) {
         throw new Error(data.error || `Lookup failed (${res.status})`);
