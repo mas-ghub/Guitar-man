@@ -1,0 +1,6 @@
+{
+  "name": "AETHER 3D Guitar Studio",
+  "description": "Interactive 3D guitar tab and chord studio with anatomical fretting and picking hand kinematics and physical-modeling guitar audio.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
